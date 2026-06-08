@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Toko Gacor</title>
+
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-emerald-400 to-blue-500 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl p-6">
+
+        <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">
+        🛒 Daftar Barang
+    </h1>
+    <button onclick="logout()"
+        class="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-semibold px-4 py-2 rounded-lg transition">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Logout
+    </button>
+</div>
+
+        <!-- FORM TAMBAH BARANG -->
+        <div class="mb-6 flex gap-2">
+            <input id="nama" type="text" placeholder="Nama barang"
+                class="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-emerald-400">
+
+            <input id="harga" type="number" placeholder="Harga"
+                class="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-emerald-400">
+
+            <button onclick="tambahBarang()"
+                class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2 rounded whitespace-nowrap font-semibold">
+                ➕ Tambah
+            </button>
+        </div>
+
+        <!-- TABEL -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+
+                <thead class="bg-emerald-500 text-white">
+                    <tr>
+                        <th class="p-3 text-center">ID</th>
+                        <th class="p-3 text-center">Nama Barang</th>
+                        <th class="p-3 text-center">Harga</th>
+                        <th class="p-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabel-barang" class="text-gray-700">
+                    <tr>
+                        <td colspan="4" class="text-center p-6 animate-pulse">
+                            🔄 Loading data...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <!-- ===================== -->
+    <!-- MODAL KONFIRMASI HAPUS -->
+    <!-- ===================== -->
+    <div id="modal-konfirmasi"
+        class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4 text-center">
+
+            <!-- Ikon -->
+            <div class="flex items-center justify-center w-14 h-14 rounded-full bg-rose-100 mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                    stroke="#A32D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/>
+                    <path d="M9 7V4h6v3"/>
+                </svg>
+            </div>
+
+            <h2 class="text-lg font-bold text-gray-800 mb-1">Hapus Barang?</h2>
+            <p class="text-sm text-gray-500 mb-6">Tindakan ini tidak bisa dibatalkan.</p>
+
+            <div class="flex gap-2">
+                <button onclick="tutupModalKonfirmasi()"
+                    class="w-full py-2 rounded-lg border border-gray-200 text-gray-600 font-medium text-sm hover:bg-gray-50 transition">
+                    Batal
+                </button>
+                <button id="konfirmasi-ok"
+                    class="w-full py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm transition">
+                    Hapus
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===================== -->
+    <!-- MODAL EDIT BARANG     -->
+    <!-- ===================== -->
+    <div id="modal-edit"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
+
+            <h2 class="text-xl font-bold text-gray-800 mb-4">✏️ Edit Barang</h2>
+
+            <!-- ID tersembunyi -->
+            <input type="hidden" id="edit-id">
+
+            <!-- Input Nama -->
+            <div class="mb-3">
+                <label class="block text-sm font-medium text-gray-600 mb-1">Nama Barang</label>
+                <input id="edit-nama" type="text"
+                    class="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    placeholder="Nama barang">
+            </div>
+
+            <!-- Input Harga -->
+            <div class="mb-5">
+                <label class="block text-sm font-medium text-gray-600 mb-1">Harga</label>
+                <input id="edit-harga" type="number"
+                    class="border p-2 rounded w-full focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    placeholder="Harga">
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex gap-2">
+                <button onclick="simpanEdit()"
+                    class="bg-amber-400 hover:bg-amber-500 text-white font-semibold px-4 py-2 rounded w-full transition">
+                    💾 Simpan
+                </button>
+                <button onclick="tutupModalEdit()"
+                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-4 py-2 rounded w-full transition">
+                    Batal
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – Toko Gacor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-emerald-400 to-blue-500 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-8">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">🛒 Toko Gacor</h1>
+        <p class="text-center text-gray-400 text-sm mb-8">Masuk untuk mengelola barang</p>
+
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Username</label>
+            <input id="username" type="text" placeholder="admin"
+                class="w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        </div>
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Password</label>
+            <input id="password" type="password" placeholder="••••••"
+                class="w-full border p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400">
+        </div>
+
+        <button id="btn-login" onclick="doLogin()"
+            class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold p-3 rounded-lg transition">
+            Masuk
+        </button>
+
+        <div id="alert-box" class="hidden mt-4 p-3 rounded-lg text-sm text-center font-medium"></div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('token_toko')) window.location.href = 'index.html';
+
+        async function doLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const btn      = document.getElementById('btn-login');
+
+            if (!username || !password) { tampilAlert('⚠️ Username dan password wajib diisi!', 'yellow'); return; }
+
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            try {
+                const res   = await fetch('http://localhost/platform/api-toko/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const hasil = await res.json();
+
+                if (hasil.status === 'success') {
+                    localStorage.setItem('token_toko', hasil.token);
+                    tampilAlert('✅ ' + hasil.pesan, 'green');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 700);
+                } else {
+                    tampilAlert('❌ ' + hasil.pesan, 'red');
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk';
+                }
+            } catch (err) {
+                tampilAlert('❌ Gagal terhubung ke server!', 'red');
+                btn.disabled = false;
+                btn.textContent = 'Masuk';
+            }
+        }
+
+        function tampilAlert(pesan, warna) {
+            const box    = document.getElementById('alert-box');
+            const colors = {
+                green:  'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                red:    'bg-red-50 text-red-700 border border-red-200',
+                yellow: 'bg-yellow-50 text-yellow-700 border border-yellow-200',
+            };
+            box.className   = `mt-4 p-3 rounded-lg text-sm text-center font-medium ${colors[warna]}`;
+            box.textContent = pesan;
+            box.classList.remove('hidden');
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    </script>
+</body>
+</html>
